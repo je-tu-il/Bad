@@ -1,0 +1,151 @@
+{
+  "last_updated": "2026-10-22",
+  "cves": [
+    {
+      "id": "CVE-2024-7971",
+      "browser": "Chromium",
+      "target_component": "V8 Engine",
+      "type": "Type Confusion",
+      "severity": "CRITICAL",
+      "fixed_version": "128.0.6613.84",
+      "in_the_wild": true,
+      "description": "Confusion de type dans le moteur JavaScript V8 permettant l'exécution arbitraire de code via une page piégée.",
+      "exploit_indicators": [
+        "JIT_OPTIMIZE_LOOP",
+        "TYPED_ARRAY_MISMATCH",
+        "HEAP_SPRAY"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2024-7971",
+      "mitigation": "Bloquer la compilation JIT intensive et les allocations de buffers atypiques."
+    },
+    {
+      "id": "CVE-2024-5274",
+      "browser": "Chromium",
+      "target_component": "V8 Engine",
+      "type": "Type Confusion",
+      "severity": "CRITICAL",
+      "fixed_version": "125.0.6422.112",
+      "in_the_wild": true,
+      "description": "Faille d'exécution de code V8 exploitée par des groupes de cyberespionnage via manipulation de la pile d'objets.",
+      "exploit_indicators": [
+        "RAPID_OBJECT_MUTATION",
+        "HEAP_SPRAY"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2024-5274",
+      "mitigation": "Interdire les manipulations rapides du prototype d'objet et surveiller l'expansion de la mémoire."
+    },
+    {
+      "id": "CVE-2024-4947",
+      "browser": "Chromium",
+      "target_component": "V8 Engine",
+      "type": "Type Confusion",
+      "severity": "HIGH",
+      "fixed_version": "125.0.6422.60",
+      "in_the_wild": true,
+      "description": "Corruption mémoire dans le compilateur Maglev/TurboFan menant à une évasion de bac à sable.",
+      "exploit_indicators": [
+        "JIT_OPTIMIZE_LOOP",
+        "WASM_MASS_COMPILE"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2024-4947",
+      "mitigation": "Auditer les instanciations répétées de WebAssembly."
+    },
+    {
+      "id": "CVE-2024-0519",
+      "browser": "Chromium",
+      "target_component": "V8 Engine",
+      "type": "Out of Bounds Memory Access",
+      "severity": "CRITICAL",
+      "fixed_version": "120.0.6099.224",
+      "in_the_wild": true,
+      "description": "Dépassement de tampon en mémoire V8 permettant de lire la mémoire du navigateur et voler des identifiants/cookies.",
+      "exploit_indicators": [
+        "HEAP_SPRAY",
+        "LARGE_ARRAYBUFFER_ALLOCATION",
+        "OUT_OF_BOUNDS_PROBE"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2024-0519",
+      "mitigation": "Limitation stricte du taux d'allocation ArrayBuffer."
+    },
+    {
+      "id": "CVE-2023-4863",
+      "browser": "All (Chromium & Firefox)",
+      "target_component": "libwebp",
+      "type": "Heap Buffer Overflow",
+      "severity": "CRITICAL",
+      "fixed_version": "116.0.5845.187",
+      "in_the_wild": true,
+      "description": "Débordement de tas dans le traitement des images WebP sans interaction de l'utilisateur.",
+      "exploit_indicators": [
+        "MALFORMED_IMAGE_PROBE",
+        "BINARY_BLOB_INJECTION"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2023-4863",
+      "mitigation": "Interception des blobs binaires suspects avant décodage graphique."
+    },
+    {
+      "id": "CVE-2023-3079",
+      "browser": "Chromium",
+      "target_component": "V8 Engine",
+      "type": "Type Confusion",
+      "severity": "CRITICAL",
+      "fixed_version": "114.0.5735.110",
+      "in_the_wild": true,
+      "description": "Exploitation zéro-day V8 permettant le détournement du pointeur d'instruction.",
+      "exploit_indicators": [
+        "SHELLCODE_PATTERN",
+        "HEAP_SPRAY"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2023-3079",
+      "mitigation": "Bloquer les séquences de NOP sleds et chaînes shellcode."
+    },
+    {
+      "id": "CVE-2024-9680",
+      "browser": "Firefox",
+      "target_component": "Animation Timeline",
+      "type": "Use-After-Free",
+      "severity": "CRITICAL",
+      "fixed_version": "131.0.2",
+      "in_the_wild": true,
+      "description": "Use-After-Free dans la gestion des animations CSS/DOM permettant l'exécution de code à distance.",
+      "exploit_indicators": [
+        "RAPID_DOM_ANIMATION_CYCLING",
+        "GARBAGE_COLLECTOR_STRESS"
+      ],
+      "github_advisory": "https://github.com/advisories/GHSA-cve-2024-9680",
+      "mitigation": "Surveiller les cycles ultra-rapides de suppression d'éléments animés."
+    }
+  ],
+  "threat_signatures": {
+    "HEAP_SPRAY": {
+      "name": "Heap Spraying (Inondation de mémoire V8)",
+      "description": "Allocation massive et rapide de Float64Array ou ArrayBuffer pour écraser des pointeurs de mémoire système.",
+      "threshold": "Plus de 60 MB alloués en moins de 1.5 seconde ou 500+ buffers consécutifs.",
+      "risk_level": "HIGH"
+    },
+    "JIT_OPTIMIZE_LOOP": {
+      "name": "JIT Deopt/Reopt Stress Loop (Compilateur V8)",
+      "description": "Boucle exécutée des dizaines de milliers de fois avec types polymorphes pour forcer une vulnérabilité de confusion de type.",
+      "threshold": "100 000+ itérations polymorphes dans une même portée de fonction.",
+      "risk_level": "CRITICAL"
+    },
+    "SHELLCODE_PATTERN": {
+      "name": "Détection de Shellcode / NOP Sled",
+      "description": "Présence de suites répétées d'octets typiques des payloads d'exploitation mémoire (ex: \\x90, \\xCC, suites ROP).",
+      "threshold": "Détection de patterns de dérivation d'adresses ou NOP sleds > 64 octets dans des buffers ou chaînes.",
+      "risk_level": "CRITICAL"
+    },
+    "WASM_MASS_COMPILE": {
+      "name": "Abus de WebAssembly (Wasm Exploit Packing)",
+      "description": "Compilation et exécution répétitive de modules WebAssembly anormaux ou obfusqués visant les vulnérabilités de compilation mémoire.",
+      "threshold": "Plus de 25 instanciations Wasm en rafale sans interaction utilisateur.",
+      "risk_level": "HIGH"
+    },
+    "PROTOTYPE_POLLUTION_ATTACK": {
+      "name": "Pollution de Prototype d'Objet V8",
+      "description": "Tentative de modification malveillante de Object.prototype ou Array.prototype pour contourner les contrôles de type interne.",
+      "threshold": "Écriture suspecte sur __proto__ ou propriétés réservées.",
+      "risk_level": "MEDIUM"
+    }
+  }
+}

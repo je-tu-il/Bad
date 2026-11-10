@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatchGuard - Centre de Sécurité & Tableau de Bord</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Barre latérale avec 4 Onglets -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🛡️</span>
+        <div>
+          <h2 class="brand-title">PatchGuard</h2>
+          <span class="brand-badge">SOC Security Suite</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-tab-btn active" data-tab="tab-overview">📊 Vue d'ensemble</button>
+        <button class="nav-tab-btn" data-tab="tab-attacks">🚨 Attaques & Sites Bloqués</button>
+        <button class="nav-tab-btn" data-tab="tab-cves">🗂️ Failles Navigateur & GitHub</button>
+        <button class="nav-tab-btn" data-tab="tab-forensics">🔍 Matrice d'Impact & Risques</button>
+        <button class="nav-tab-btn" data-tab="tab-whitelist">⚙️ Liste Blanche & Exclusions</button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="sidebar-status-title">Système de Protection</div>
+        <div class="status-row">
+          <span>Navigateur :</span>
+          <b id="side-browser-name">Détection...</b>
+        </div>
+        <div class="status-row">
+          <span>Version :</span>
+          <code id="side-browser-ver">...</code>
+        </div>
+        <div class="status-row">
+          <span>État :</span>
+          <span class="badge-pill green" id="side-browser-status-pill">Sécurisé</span>
+        </div>
+        <div class="status-row" style="margin-top: 6px;">
+          <span>Mode :</span>
+          <span class="badge-pill blue" id="side-block-mode-pill">Intelligent</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenu Principal -->
+    <main class="main-content">
+      <!-- En-tête supérieur commun -->
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="page-title-text">Vue d'ensemble de la Sécurité</h1>
+          <p class="page-subtitle" id="page-subtitle-text">Surveillance active des failles mémoire et protection des sessions</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-sync-cve" class="btn btn-primary" title="Mettre à jour la base des vulnérabilités depuis GitHub">
+            🔄 Synchroniser GitHub CVEs
+          </button>
+          <button id="btn-export-json" class="btn btn-secondary">
+            📥 Exporter Rapport (JSON)
+          </button>
+          <button id="btn-clear-logs" class="btn btn-danger">
+            🧹 Effacer l'Historique
+          </button>
+        </div>
+      </header>
+
+      <!-- ============================================== -->
+      <!-- ONGLET 1 : VUE D'ENSEMBLE                      -->
+      <!-- ============================================== -->
+      <div id="tab-overview" class="tab-pane active">
+        <!-- Cartes KPI de Synthèse -->
+        <section class="kpi-grid">
+          <div class="kpi-card danger">
+            <div class="kpi-header">
+              <span class="kpi-title">Attaques Bloquées</span>
+              <span class="kpi-icon">🛑</span>
+            </div>
+            <div class="kpi-value" id="kpi-blocked-count">0</div>
+            <div class="kpi-subtext">Événements neutralisés au total</div>
+          </div>
+
+          <div class="kpi-card warning">
+            <div class="kpi-header">
+              <span class="kpi-title">Sites Malveillants</span>
+              <span class="kpi-icon">🌐</span>
+            </div>
+            <div class="kpi-value" id="kpi-sites-count">0</div>
+            <div class="kpi-subtext">Domaines distincts interceptés</div>
+          </div>
+
+          <div class="kpi-card info">
+            <div class="kpi-header">
+              <span class="kpi-title">Failles Connues</span>
+              <span class="kpi-icon">🗂️</span>
+            </div>
+            <div class="kpi-value" id="kpi-cves-count">0</div>
+            <div class="kpi-subtext" id="kpi-cves-sub">Synchronisé automatiquement</div>
+          </div>
+
+          <div class="kpi-card success">
+            <div class="kpi-header">
+              <span class="kpi-title">Données Préservées</span>
+              <span class="kpi-icon">🔒</span>
+            </div>
+            <div class="kpi-value">100%</div>
+            <div class="kpi-subtext">Cookies, mots de passe & sessions protégés</div>
+          </div>
+        </section>
+
+        <!-- Carte d'Alerte Navigateur -->
+        <div id="browser-alert-banner" class="alert-box warning">
+          <span class="alert-icon">⚠️</span>
+          <div>
+            <h4 id="browser-alert-title" style="margin: 0 0 2px 0;">Analyse du navigateur en cours...</h4>
+            <p id="browser-alert-desc" style="margin: 0; font-size: 13px; color: #cbd5e1;">Vérification des mises à jour nécessaires...</p>
+          </div>
+        </div>
+
+        <!-- Aperçu des dernières alertes groupées -->
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Dernières Activités Interceptées</h2>
+              <p class="section-desc">Résumé des tentatives récentes d'exploitation</p>
+            </div>
+            <button class="btn btn-secondary switch-to-attacks-btn">Voir tout le journal &raquo;</button>
+          </div>
+          <div id="overview-recent-list" class="recent-list">
+            <!-- Injecté en JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- ONGLET 2 : ATTAQUES & SITES BLOQUÉS (GROUPÉS)  -->
+      <!-- ============================================== -->
+      <div id="tab-attacks" class="tab-pane">
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Sites ayant tenté une exploitation & Données ciblées</h2>
+              <p class="section-desc">Les attaques répétées sur le même site sont <b>automatiquement superposées et groupées</b> pour éviter de polluer la vue.</p>
+            </div>
+
+            <div class="filter-group">
+              <input type="text" id="filter-search" class="search-input" placeholder="Rechercher un site, CVE, signature...">
+              <select id="filter-severity" class="select-input">
+                <option value="ALL">Toutes sévérités</option>
+                <option value="CRITIQUE">Critique seulement</option>
+                <option value="ÉLEVÉ">Élevé & Critique</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Site Source</th>
+                  <th>Tentatives</th>
+                  <th>Que voulaient-ils faire ? (Vecteur)</th>
+                  <th>Qu'auraient-ils pu récupérer ? (Impact)</th>
+                  <th>CVE Cible</th>
+                  <th>Date & Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="attack-table-body">
+                <!-- Rempli par JavaScript avec regroupement par site -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- ONGLET 3 : FAILLES DU NAVIGATEUR & GITHUB      -->
+      <!-- ============================================== -->
+      <div id="tab-cves" class="tab-pane">
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Audit des Vulnérabilités & Base GitHub Advisories</h2>
+              <p class="section-desc">Failles répertoriées pour votre navigateur. Les failles rouges sont vulnérables sur votre version actuelle.</p>
+            </div>
+            <div class="sync-badge" id="sync-timestamp-badge">Dernière mise à jour : En cours...</div>
+          </div>
+
+          <div class="cve-grid" id="dashboard-cve-grid">
+            <!-- Injecté par dashboard.js -->
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- ONGLET 4 : MATRICE D'IMPACT & RISQUES          -->
+      <!-- ============================================== -->
+      <div id="tab-forensics" class="tab-pane">
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Matrice d'Impact Médico-Légale des Failles de Navigateur</h2>
+              <p class="section-desc">Quelles données et accès peuvent être dérobés par chaque vecteur d'attaque si le navigateur n'est pas protégé ?</p>
+            </div>
+          </div>
+
+          <div class="matrix-grid">
+            <!-- Carte 1 : Heap Spraying -->
+            <div class="matrix-card">
+              <div class="matrix-header">
+                <span class="matrix-tag danger">V8 HEAP SPRAYING</span>
+                <span class="matrix-severity">RISQUE : CRITIQUE</span>
+              </div>
+              <h3 class="matrix-title">Inondation et Corruption de Mémoire V8</h3>
+              <p class="matrix-desc">
+                Sature l'espace d'adressage du moteur JavaScript avec des millions d'objets pour prédire les adresses mémoire et écraser des pointeurs de fonctions (contournement de l'ASLR).
+              </p>
+              <div class="matrix-loot-box">
+                <div class="loot-title">Qu'auraient-ils pu récupérer ?</div>
+                <ul class="loot-list">
+                  <li><b>Cookies de session HTTPOnly</b> (comptes bancaires, e-mails, réseaux sociaux).</li>
+                  <li><b>Jetons OAuth & JWT</b> en mémoire pour détourner vos sessions connectées.</li>
+                  <li><b>Données sensibles de navigation</b> ouvertes dans d'autres onglets.</li>
+                </ul>
+              </div>
+              <div class="matrix-defense">
+                🛡️ <b>Défense PatchGuard :</b> Détection précoce du taux d'allocation (MB/ms) et interruption de l'allocation avant corruption de l'ASLR.
+              </div>
+            </div>
+
+            <!-- Carte 2 : Shellcode / NOP Sled -->
+            <div class="matrix-card">
+              <div class="matrix-header">
+                <span class="matrix-tag danger">SHELLCODE & NOP SLED</span>
+                <span class="matrix-severity">RISQUE : CRITIQUE</span>
+              </div>
+              <h3 class="matrix-title">Exécution Directe de Code Natif (RCE)</h3>
+              <p class="matrix-desc">
+                Injecte du code machine compilé (suites d'octets <code>\x90</code> NOP sleds ou chaînes ROP) pour prendre le contrôle du processeur via le processus de rendu.
+              </p>
+              <div class="matrix-loot-box">
+                <div class="loot-title">Qu'auraient-ils pu récupérer ?</div>
+                <ul class="loot-list">
+                  <li><b>Mots de passe enregistrés</b> dans le trousseau du navigateur.</li>
+                  <li><b>Fichiers confidentiels</b> de votre disque dur accessibles par le processus.</li>
+                  <li><b>Installation furtive de malwares</b> (infostealers, keyloggers) sur Windows.</li>
+                </ul>
+              </div>
+              <div class="matrix-defense">
+                🛡️ <b>Défense PatchGuard :</b> Analyse heuristique des buffers d'entrée dans <code>eval()</code> et le constructeur <code>Function()</code> avec blocage immédiat.
+              </div>
+            </div>
+
+            <!-- Carte 3 : WebAssembly JIT Bug -->
+            <div class="matrix-card">
+              <div class="matrix-header">
+                <span class="matrix-tag warning">WASM COMPILER ABUSE</span>
+                <span class="matrix-severity">RISQUE : ÉLEVÉ</span>
+              </div>
+              <h3 class="matrix-title">Évasion de Sandbox via WebAssembly</h3>
+              <p class="matrix-desc">
+                Provoque des dépassements de tampon dans le compilateur Just-In-Time (Maglev/TurboFan) pour sortir du bac à sable (Sandbox Escape) du navigateur.
+              </p>
+              <div class="matrix-loot-box">
+                <div class="loot-title">Qu'auraient-ils pu récupérer ?</div>
+                <ul class="loot-list">
+                  <li><b>Clés privées et portefeuilles Web3/Crypto</b> stockés dans des extensions.</li>
+                  <li><b>Contournement des restrictions Same-Origin Policy (SOP)</b> entre sites.</li>
+                </ul>
+              </div>
+              <div class="matrix-defense">
+                🛡️ <b>Défense PatchGuard :</b> Audit de la fréquence d'instanciation Wasm et limitation des rafales sans interaction utilisateur.
+              </div>
+            </div>
+
+            <!-- Carte 4 : Prototype Pollution -->
+            <div class="matrix-card">
+              <div class="matrix-header">
+                <span class="matrix-tag info">PROTOTYPE POLLUTION</span>
+                <span class="matrix-severity">RISQUE : MOYEN</span>
+              </div>
+              <h3 class="matrix-title">Altération des Objets Globaux</h3>
+              <p class="matrix-desc">
+                Injecte des propriétés frauduleuses dans <code>Object.prototype</code> pour modifier le comportement de scripts légitimes sur la page (Universal XSS).
+              </p>
+              <div class="matrix-loot-box">
+                <div class="loot-title">Qu'auraient-ils pu récupérer ?</div>
+                <ul class="loot-list">
+                  <li><b>Données saisies dans les formulaires</b> (numéros de carte, identifiants).</li>
+                  <li><b>Bypass des règles CSP</b> (Content Security Policy).</li>
+                </ul>
+              </div>
+              <div class="matrix-defense">
+                🛡️ <b>Défense PatchGuard :</b> Verrouillage des propriétés sensibles de <code>Object.prototype</code>.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- ONGLET 5 : LISTE BLANCHE & EXCLUSIONS          -->
+      <!-- ============================================== -->
+      <div id="tab-whitelist" class="tab-pane">
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Gestion de la Liste Blanche (Style uBlock Origin)</h2>
+              <p class="section-desc">Les sites ci-dessous sont exemptés des contrôles stricts de mémoire (ex: WhatsApp Web pour son chiffrement Signal ou Teams).</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="input-new-whitelist" class="search-input" placeholder="ex: web.whatsapp.com, discord.com" style="width: 320px;">
+            <button id="btn-add-whitelist" class="btn btn-primary">➕ Ajouter un domaine</button>
+          </div>
+
+          <div id="whitelist-tags-container" class="whitelist-container">
+            <!-- Injecté en JS -->
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal Détail Médico-Légal -->
+  <div id="forensic-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Rapport d'Analyse Médico-Légale d'Exploit</h3>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-content">
+        <!-- Rempli dynamiquement -->
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

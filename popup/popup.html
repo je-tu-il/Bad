@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatchGuard - Protection Exploit & CVE</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- En-tête -->
+    <header class="header">
+      <div class="logo-group">
+        <span class="logo-icon">🛡️</span>
+        <div>
+          <h1 class="logo-title">PatchGuard</h1>
+          <p class="logo-subtitle">Détecteur de Failles & Anti-Exploit</p>
+        </div>
+      </div>
+      <div id="shield-status-badge" class="badge badge-green">
+        <span class="status-dot"></span> <span id="shield-status-text">Protégé</span>
+      </div>
+    </header>
+
+    <!-- Style uBlock Origin : Interrupteur rapide pour le site courant -->
+    <section class="card site-power-card">
+      <div class="site-power-header">
+        <div class="site-info">
+          <span class="site-label">Site actif :</span>
+          <span id="current-site-domain" class="site-domain">Détection...</span>
+        </div>
+        <button id="btn-toggle-site-power" class="power-btn active" title="Activer / Désactiver PatchGuard pour ce site">
+          <span class="power-icon">⏻</span>
+        </button>
+      </div>
+      <div id="site-status-hint" class="site-hint safe">
+        🛡️ Protection active sur ce site
+      </div>
+    </section>
+
+    <!-- Bouton Grand Dashboard -->
+    <button id="open-dashboard-btn" class="btn btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      📊 Ouvrir le Grand Dashboard SOC (4 Onglets)
+    </button>
+
+    <!-- Carte Statut du Navigateur -->
+    <section class="card browser-card">
+      <div class="browser-info">
+        <div class="browser-meta">
+          <div class="label">Navigateur Détecté</div>
+          <div id="browser-name" class="browser-val">Détection en cours...</div>
+          <div id="browser-version" class="version-val">Version ...</div>
+        </div>
+        <button id="recheck-btn" class="btn-icon" title="Relancer l'audit">🔄</button>
+      </div>
+
+      <div id="cve-summary-box" class="cve-summary warning">
+        <div class="summary-icon">⚠️</div>
+        <div class="summary-text">
+          <strong id="unpatched-count-text">Analyse de sécurité...</strong>
+          <p id="unpatched-detail-text">Comparaison avec les patchs CVE récents...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode d'intervention (Option demandée par l'utilisateur) -->
+    <section class="card controls-card">
+      <div class="setting-group">
+        <label class="control-title" style="margin-bottom: 4px;">Comportement du blocage :</label>
+        <select id="select-block-mode" class="select-dropdown">
+          <option value="vulnerable_only">🛡️ Bloquer UNIQUEMENT si navigateur obsolète (Recommandé)</option>
+          <option value="always">🚨 Toujours bloquer (Défense active même si patché)</option>
+          <option value="monitoring">👁️ Surveillance seule (Ne jamais bloquer)</option>
+        </select>
+        <span class="control-desc" style="margin-top: 4px;" id="block-mode-explanation">
+          Si le navigateur est à jour, la faille est déjà neutralisée par le moteur ; PatchGuard n'interrompt pas les scripts légitimes.
+        </span>
+      </div>
+
+      <div class="control-row" style="margin-top: 8px;">
+        <div class="control-text">
+          <span class="control-title">Notifications Bureau</span>
+          <span class="control-desc">Anti-spam activé (groupées sur Brave)</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-notifications" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Onglets: Failles / Journal -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-threats">Journal Rapide (<span id="threats-count">0</span>)</button>
+      <button class="tab-btn" data-tab="tab-cves">Failles du Navigateur (<span id="cves-count">0</span>)</button>
+    </div>
+
+    <!-- Contenu Onglet: Journal des Attaques -->
+    <div id="tab-threats" class="tab-content active">
+      <div class="tab-actions">
+        <span>Historique récent</span>
+        <button id="clear-logs-btn" class="btn-link">Effacer</button>
+      </div>
+      <div id="threat-list" class="log-list">
+        <div class="empty-state">
+          <span>✅ Aucune tentative d'exploit détectée récemment.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu Onglet: Liste des CVEs -->
+    <div id="tab-cves" class="tab-content">
+      <div class="tab-actions">
+        <span>Vulnérabilités connues & advisories GitHub</span>
+      </div>
+      <div id="cve-list" class="cve-list">
+        <!-- Rempli par JavaScript -->
+      </div>
+    </div>
+
+    <!-- Pied de page -->
+    <footer class="footer">
+      <button id="test-sandbox-btn" class="btn btn-secondary">
+        🧪 Tester la détection d'exploit (Simulation)
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
