@@ -29,7 +29,7 @@
           <span class="site-label">Site actif :</span>
           <span id="current-site-domain" class="site-domain">Détection...</span>
         </div>
-        <button id="btn-toggle-site-power" class="power-btn active" title="Activer / Désactiver PatchGuard pour ce site">
+        <button id="btn-toggle-site-power" class="power-btn active" aria-label="Changer l’état de la protection pour ce site" title="Activer ou désactiver la protection pour ce site">
           <span class="power-icon">⏻</span>
         </button>
       </div>
@@ -40,7 +40,7 @@
 
     <!-- Bouton Grand Dashboard -->
     <button id="open-dashboard-btn" class="btn btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
-      📊 Ouvrir le Grand Dashboard SOC (4 Onglets)
+      Ouvrir le tableau de bord
     </button>
 
     <!-- Carte Statut du Navigateur -->
@@ -51,7 +51,7 @@
           <div id="browser-name" class="browser-val">Détection en cours...</div>
           <div id="browser-version" class="version-val">Version ...</div>
         </div>
-        <button id="recheck-btn" class="btn-icon" title="Relancer l'audit">🔄</button>
+        <button id="recheck-btn" class="btn-icon" aria-label="Relancer la vérification" title="Relancer la vérification">🔄</button>
       </div>
 
       <div id="cve-summary-box" class="cve-summary warning">

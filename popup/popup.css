@@ -551,3 +551,10 @@ input:checked + .slider:before {
 .btn-secondary:hover {
   background: #334155;
 }
+
+.logo-title { letter-spacing: -.035em; }
+.header { gap: .5rem; }
+.logo-group, .site-info { min-width: 0; }
+.site-domain { overflow-wrap: anywhere; }
+#open-dashboard-btn, .power-btn { min-height: 44px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #a8d2ff; outline-offset: 2px; }
